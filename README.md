@@ -1,7 +1,15 @@
 # Wax canary tap
 
-This tap is reserved for [wax-canary](https://github.com/uinaf/wax-canary). No formula is published yet.
+Install [wax-canary](https://github.com/uinaf/wax-canary) on Apple silicon or Linux x86-64:
+
+```sh
+brew tap uinaf/wax-canary
+brew trust --formula uinaf/wax-canary/wax-canary
+brew install uinaf/wax-canary/wax-canary
+brew test uinaf/wax-canary/wax-canary
+wax-canary --version
+```
 
 The [Linux rehearsal](.github/workflows/verify.yml) builds a pinned CLI revision, checks the archive and installs it through a temporary local copy of this tap. The fixture uses a local file URL and never enters the public formula directory.
 
-The [release plan](https://github.com/uinaf/wax/issues/40) tracks the signed update, immutable archive and macOS installation separately.
+The [installation check](trial/release.sh) compares the installed executable with the immutable release asset. On macOS it also checks the signing identity and notarization.

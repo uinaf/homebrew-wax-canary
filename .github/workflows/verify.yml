@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  rehearsal:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -28,6 +28,37 @@ jobs:
           working_directory: source
       - run: mise run verify
         working-directory: source
-      - run: sh trial/install.sh source/dist
+      - run: git checkout --detach b97d00d10f385f9e21820e285cba051c463c6bc7
+      - run: GITHUB_SHA=b97d00d10f385f9e21820e285cba051c463c6bc7 sh trial/install.sh source/dist
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
+
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # 2026.12.21.1
+        with:
+          stable: true
+      - run: bash trial/release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+
+  verify:
+    if: always()
+    needs: [rehearsal, install]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require rehearsal and both public installations
+        if: needs.rehearsal.result != 'success' || needs.install.result != 'success'
+        run: "false"
