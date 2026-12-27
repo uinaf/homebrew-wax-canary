@@ -2,6 +2,7 @@ set -euo pipefail
 case "$(uname -sm)" in
   'Darwin arm64') target=macos-arm64 ;;
   'Linux x86_64') target=linux-x64 ;;
+  'Linux aarch64') target=linux-arm64 ;;
   *) exit 1 ;;
 esac
 tap=uinaf/wax-canary
@@ -29,4 +30,5 @@ if [[ "$target" == macos-arm64 ]]; then
 fi
 brew test "$formula"
 "$installed" --version
+"$installed" --version --json | jq -e --arg version "$version" '.version == $version'
 shasum -a 256 "$work/$archive" "$installed"
