@@ -1,0 +1,78 @@
+name: Update canary formula
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Latest stable CLI version without v
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: canary-formula
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: github.repository_id == '1514157212' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      attestations: read
+    uses: uinaf/.github/.github/workflows/update-formula.yml@aeea0fedf9963552529e6f027f0e23af5f64e3e2 # v4.22.0
+    with:
+      version: ${{ inputs.version }}
+
+  review:
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      attestations: read
+    env:
+      VERSION: ${{ inputs.version }}
+      ORIGINAL: ${{ needs.audit.outputs.original }}
+      PROPOSAL: ${{ needs.audit.outputs.proposal }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: uinaf/.github
+          ref: aeea0fedf9963552529e6f027f0e23af5f64e3e2 # v4.22.0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: uinaf/homebrew-wax-canary
+          ref: main
+          path: homebrew-tap
+          persist-credentials: false
+      - id: stage
+        run: node scripts/wax.ts formula stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: test "$STATE" = changed || test "$STATE" = current
+        env:
+          STATE: ${{ steps.stage.outputs.state }}
+      - if: steps.stage.outputs.state == 'changed'
+        run: test "$(gh api repos/uinaf/homebrew-wax-canary/git/ref/heads/wax-review --jq .object.sha)" = "$BASE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ steps.stage.outputs.base }}
+      - id: commit
+        if: steps.stage.outputs.state == 'changed' && github.run_attempt == 1
+        uses: pgaskin/push-signed-commits@312f771c6b38ac85bb73e8e68ed947fd6e84cba8 # v1.3.0
+        with:
+          github-token: ${{ github.token }}
+          path: homebrew-tap
+          repository: uinaf/homebrew-wax-canary
+          branch: wax-review
+          commit-message: "chore(wax-canary): update to v${{ inputs.version }}"
+      - if: steps.stage.outputs.state == 'changed'
+        run: node scripts/wax.ts formula readback
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ steps.stage.outputs.base }}
+          TAP_OID: ${{ steps.commit.outputs.pushed-oid }}

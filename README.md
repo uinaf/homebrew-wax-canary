@@ -14,3 +14,9 @@ wax-canary --version --json
 The [Linux rehearsal](.github/workflows/verify.yml) builds a pinned CLI revision, checks the archive and installs it through a temporary local copy of this tap. The fixture uses a local file URL and never enters the public formula directory.
 
 The [installation check](trial/release.sh) compares the installed executable with the immutable release asset. On macOS it also checks the signing identity and notarization.
+
+For an update, create `wax-review` at the current main commit. Dispatch
+[Update canary formula](.github/workflows/formula.yml) from main with the
+latest stable version without `v`. Inspect the signed branch before opening
+a PR. If the push result is unclear, inspect the branch before any new run.
+After merge, dispatch the same version to verify signed history without a write.
