@@ -1,0 +1,15 @@
+class WaxCanary < Formula
+  desc "Check Wax release installations"
+  homepage "https://github.com/uinaf/wax-canary"
+  url "ARCHIVE_URL"
+  version "0.1.0"
+  sha256 "ARCHIVE_SHA256"
+
+  def install
+    bin.install "wax-canary"
+  end
+
+  test do
+    assert_equal "wax-canary 0.1.0", shell_output("#{bin}/wax-canary --version").strip
+  end
+end
