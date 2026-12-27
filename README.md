@@ -18,5 +18,7 @@ The [installation check](trial/release.sh) compares the installed executable wit
 For an update, create `wax-review` at the current main commit. Dispatch
 [Update canary formula](.github/workflows/formula.yml) from main with the
 latest stable version without `v`. Inspect the signed branch before opening
-a PR. If the push result is unclear, inspect the branch before any new run.
+a PR. A rerun only verifies the existing review commit. If the first run
+stopped before pushing, confirm the branch still points to main and start
+a new dispatch.
 After merge, dispatch the same version to verify signed history without a write.

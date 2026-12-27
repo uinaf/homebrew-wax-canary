@@ -56,7 +56,7 @@ jobs:
       - run: test "$STATE" = changed || test "$STATE" = current
         env:
           STATE: ${{ steps.stage.outputs.state }}
-      - if: steps.stage.outputs.state == 'changed'
+      - if: steps.stage.outputs.state == 'changed' && github.run_attempt == 1
         run: test "$(gh api repos/uinaf/homebrew-wax-canary/git/ref/heads/wax-review --jq .object.sha)" = "$BASE"
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,9 +70,15 @@ jobs:
           repository: uinaf/homebrew-wax-canary
           branch: wax-review
           commit-message: "chore(wax-canary): update to v${{ inputs.version }}"
+      - name: Recover the review commit without repeating a push
+        id: recover
+        if: steps.stage.outputs.state == 'changed' && github.run_attempt != 1
+        run: gh api repos/uinaf/homebrew-wax-canary/git/ref/heads/wax-review --jq '"oid=" + .object.sha' >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - if: steps.stage.outputs.state == 'changed'
         run: node scripts/wax.ts formula readback
         env:
           GH_TOKEN: ${{ github.token }}
           BASE: ${{ steps.stage.outputs.base }}
-          TAP_OID: ${{ steps.commit.outputs.pushed-oid }}
+          TAP_OID: ${{ steps.commit.outputs.pushed-oid || steps.recover.outputs.oid }}
