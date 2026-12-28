@@ -1,8 +1,8 @@
 class WaxCanary < Formula
   desc "Check Wax release installations"
   homepage "https://github.com/uinaf/wax-canary"
-  url "https://github.com/uinaf/wax-canary/releases/download/v0.3.0/wax-canary-0.3.0-macos-arm64.tar.gz"
-  sha256 "e2a10fe9f2ca0ab73b16dbbdc99fb47943de515f2d06f8c1099ac16e4748553d"
+  url "https://github.com/uinaf/wax-canary/releases/download/v0.4.0/wax-canary-0.4.0-macos-arm64.tar.gz"
+  sha256 "acae0cc9b0514353429a531f5c5d23480dbb2f4922025dae4ccc85cb130c5e0b"
 
   livecheck do
     url :stable
@@ -15,12 +15,12 @@ class WaxCanary < Formula
 
   on_linux do
     on_arm do
-      url "https://github.com/uinaf/wax-canary/releases/download/v0.3.0/wax-canary-0.3.0-linux-arm64.tar.gz"
-      sha256 "fd5d5189f62adba8c4de4adf2d3d63907b2b8256bf73b6bf0d61aafeb09278ed"
+      url "https://github.com/uinaf/wax-canary/releases/download/v0.4.0/wax-canary-0.4.0-linux-arm64.tar.gz"
+      sha256 "d3436b704ef402e05d693631aa71cbaa35430d8514b41f911fccd6aa541e6967"
     end
     on_intel do
-      url "https://github.com/uinaf/wax-canary/releases/download/v0.3.0/wax-canary-0.3.0-linux-x64.tar.gz"
-      sha256 "87b7af349fe24fa40bb05f5250c80f33a41993e219b23af7c1ec170aa4020b50"
+      url "https://github.com/uinaf/wax-canary/releases/download/v0.4.0/wax-canary-0.4.0-linux-x64.tar.gz"
+      sha256 "bb2e5a9c28285c2b3907d317463bc99d32bbd80e8968b14b314cd371867dda9c"
     end
   end
 
