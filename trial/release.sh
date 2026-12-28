@@ -31,4 +31,9 @@ fi
 brew test "$formula"
 "$installed" --version
 "$installed" --version --json | jq -e --arg version "$version" '.version == $version'
+if [[ "$version" != 0.4.0 ]]; then
+  actual=$("$installed" --target)
+  printf 'Installed target: %s\n' "$actual"
+  test "$actual" = "$target"
+fi
 shasum -a 256 "$work/$archive" "$installed"
