@@ -18,7 +18,7 @@ jobs:
     permissions:
       contents: read
       attestations: read
-    uses: uinaf/.github/.github/workflows/update-formula.yml@567dbfab1a6a63ebb63da3dba79d40f99ca56cbc # v4.22.1
+    uses: uinaf/.github/.github/workflows/update-formula.yml@04254d95a19eac186ece0efdb58d2ac97a999c91 # v4.22.2
     with:
       version: ${{ inputs.version }}
 
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: uinaf/.github
-          ref: 567dbfab1a6a63ebb63da3dba79d40f99ca56cbc # v4.22.1
+          ref: 04254d95a19eac186ece0efdb58d2ac97a999c91 # v4.22.2
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
