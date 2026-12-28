@@ -36,4 +36,7 @@ if [[ "$version" != 0.4.0 ]]; then
   printf 'Installed target: %s\n' "$actual"
   test "$actual" = "$target"
 fi
+if [[ "$version" != 0.5.0 && "$version" != 0.4.0 ]]; then
+  test "$("$installed" --archive)" = "$archive"
+fi
 shasum -a 256 "$work/$archive" "$installed"
