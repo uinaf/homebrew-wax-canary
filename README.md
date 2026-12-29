@@ -15,7 +15,22 @@ The [Linux rehearsal](.github/workflows/verify.yml) builds a pinned CLI revision
 
 The [installation check](trial/release.sh) compares the installed executable with the immutable release asset. On macOS it also checks the signing identity and notarization.
 
-For an update, create `wax-review` at the current main commit. Dispatch
+## Signed candidates
+
+Push a signed formula commit based on current `main` to a fresh
+`homebrew-candidate/**` branch with a GitHub App installation token.
+Pushes made with the workflow's `GITHUB_TOKEN` won't trigger [Verify](.github/workflows/verify.yml).
+The required `verify` check runs after the Linux rehearsal and installations
+on Linux x86-64, Linux arm64 and Apple silicon.
+
+Before advancing `main`, confirm GitHub verified the signature and the
+`Verify` push run for that branch and exact commit succeeded. Fast-forward
+`main` to that same commit without force. If `main` moved, start over from
+its new tip. Verification itself has read-only access.
+
+## Manual review
+
+Create `wax-review` at the current main commit. Dispatch
 [Update canary formula](.github/workflows/formula.yml) from main with the
 latest stable version without `v`. Inspect the signed branch before opening
 a PR. A rerun only verifies the existing review commit. If the first run
