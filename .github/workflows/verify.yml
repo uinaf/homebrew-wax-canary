@@ -1,7 +1,9 @@
 name: Verify
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - 'homebrew-candidate/**'
   pull_request:
   workflow_dispatch:
 
@@ -60,5 +62,9 @@ jobs:
     permissions: {}
     steps:
       - name: Require rehearsal and all three public installations
-        if: needs.rehearsal.result != 'success' || needs.install.result != 'success'
-        run: "false"
+        env:
+          REHEARSAL_RESULT: ${{ needs.rehearsal.result }}
+          INSTALL_RESULT: ${{ needs.install.result }}
+        run: |
+          test "$REHEARSAL_RESULT" = success
+          test "$INSTALL_RESULT" = success
