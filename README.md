@@ -17,16 +17,20 @@ The [installation check](trial/release.sh) compares the installed executable wit
 
 ## Signed candidates
 
-Push a signed formula commit based on current `main` to a fresh
-`homebrew-candidate/**` branch with a GitHub App installation token.
-Pushes made with the workflow's `GITHUB_TOKEN` won't trigger [Verify](.github/workflows/verify.yml).
-The required `verify` check runs after the Linux rehearsal and installations
-on Linux x86-64, Linux arm64 and Apple silicon.
+The [wax-canary release workflow](https://github.com/uinaf/wax-canary/blob/main/.github/workflows/release.yml)
+signs the formula commit on a fresh `homebrew-candidate/**` branch based on
+the current tip of `main`. It pushes through the GitHub App because a push
+with `GITHUB_TOKEN` would skip [Verify](.github/workflows/verify.yml).
 
-Before advancing `main`, confirm GitHub verified the signature and the
-`Verify` push run for that branch and exact commit succeeded. Fast-forward
-`main` to that same commit without force. If `main` moved, start over from
-its new tip. Verification itself has read-only access.
+`Verify` has read-only access. Its required `verify` check passes only if
+the Linux rehearsal and installations on Linux x86-64, Linux arm64 and
+Apple silicon all succeed.
+
+The release workflow checks that GitHub verified the signature and that
+the `Verify` push run passed for that branch and exact commit. It then
+fast-forwards `main` to that commit without force. If `main` has moved,
+promotion stops. A [rerun of the failed jobs](https://github.com/uinaf/.github#update-a-cli-formula)
+stages a new candidate from the new tip.
 
 ## Manual review
 
